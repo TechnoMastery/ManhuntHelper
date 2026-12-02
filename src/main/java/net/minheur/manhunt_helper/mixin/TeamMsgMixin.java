@@ -53,6 +53,13 @@ public class TeamMsgMixin {
                 source.sendError(Text.literal("Team chat is FORBIDDEN for this game."));
                 ci.cancel();
             }
+
+        if (GameDataManager.data.teamChatMode == GameDataManager.TeamChatMode.ALLOWED) // team chat is allowed but not forced
+            if (GameDataManager.data.teamChatEnabledPlayers.contains(player.getUuid())) { // and player enabled auto-team chat
+                ci.cancel(); // don't team chat
+                // send as regular chat message
+                // todo
+            }
     }
 
 }
