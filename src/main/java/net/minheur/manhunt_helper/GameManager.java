@@ -402,6 +402,9 @@ public class GameManager {
         Scoreboard scoreboard = server.getScoreboard();
         ServerWorld world = host.getEntityWorld();
 
+        // reload compass mode
+        ManhuntModAccessor.accessSetMod(host.getCommandSource(), GameDataManager.data.useLocatorBar);
+
         BlockPos spawnPos = world.getEntitiesByType(
                 EntityType.MARKER, marker -> marker.getCommandTags().contains("spawn")
         ).getFirst().getBlockPos().up();
