@@ -5,7 +5,10 @@
   "name": "ManhuntHelper",
   "description": "Helper for Manhunt Compass",
   "authors": ["Min_heur2000"],
-  "contact": {},
+  "contact": {
+    "discord": "https://discord.gg/Hvr5Pa22NW",
+    "website": "https://technomastery.github.io/pages/mc-mods/#manhunthelper"
+  },
   "license": "MIT",
   "icon": "assets/manhunt_helper/icon.png",
   "environment": "server",
