@@ -8,10 +8,14 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minheur.manhunt_helper.AllowedHostManager;
 import net.minheur.manhunt_helper.GameDataManager;
 import net.minheur.manhunt_helper.ManhuntHelper;
+import net.minheur.manhunt_helper.MixinMsgGuard;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.Deque;
+import java.util.UUID;
 
 @Mixin(PlayerManager.class)
 public class PlayerManagerMixin {
@@ -32,6 +36,10 @@ public class PlayerManagerMixin {
                 || phase == GameDataManager.Phase.CONFIG
                 || phase == GameDataManager.Phase.FINISHED
         ) return;
+
+        // boxed check
+        Deque<UUID> stack = MixinMsgGuard.SKIP_PLAYERS.get();
+        if (!stack.isEmpty() && stack.peek().equals(sender.getUuid())) return;
 
         // spec check - always send
         Team team = sender.getScoreboardTeam();
