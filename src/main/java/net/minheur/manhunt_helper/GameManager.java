@@ -215,7 +215,8 @@ public class GameManager {
                     player.changeGameMode(GameMode.SURVIVAL);
                     player.getCommandTags().remove("stuck");
                     player.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 100));
-                    player.giveItemStack(ManhuntModAccessor.mkCompass());
+                    if (!GameDataManager.data.useLocatorBar)
+                        player.giveItemStack(ManhuntModAccessor.mkCompass());
 
                     player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 70, 20));
                     player.networkHandler.sendPacket(new SubtitleS2CPacket(hunterSubtitle));
@@ -490,7 +491,8 @@ public class GameManager {
                         player.changeGameMode(GameMode.SURVIVAL);
                         player.getCommandTags().remove("stuck");
                         player.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 100));
-                        player.giveItemStack(ManhuntModAccessor.mkCompass());
+                        if (!GameDataManager.data.useLocatorBar)
+                            player.giveItemStack(ManhuntModAccessor.mkCompass());
                     }
                 }
             }
