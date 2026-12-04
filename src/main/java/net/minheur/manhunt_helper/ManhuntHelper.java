@@ -4,8 +4,8 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.serialization.Codec;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -14,7 +14,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.command.argument.EntityArgumentType;
-import net.minecraft.command.argument.EnumArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.message.SignedMessage;
@@ -27,13 +26,11 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.WorldSavePath;
 import net.minecraft.world.World;
 import net.minecraft.world.rule.GameRules;
 import net.minheur.manhunt_helper.mixin.ManhuntModAccessor;
 import net.minheur.manhunt_helper.mixin.TeamMsgAccessor;
-import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 
@@ -42,7 +39,6 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.UUID;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
@@ -152,12 +148,13 @@ public class ManhuntHelper implements ModInitializer {
                                 return 1;
                             }))
                             .then(literal("team")
-                                    .then(argument("team", enumArgTypeOf(Teams.CODEC, Teams::values))
+                                    .then(argument("team", StringArgumentType.word()).suggests(StringIdentifiableBuilder.buildSuggestions(Teams::values))
                                             .executes(context -> {
                                                 if (!isTeamChoiceAllowed(context)) return 0;
                                                 ServerPlayerEntity player = context.getSource().getPlayer();
                                                 if (player == null) return 0;
-                                                Teams team = context.getArgument("team", Teams.class);
+                                                Teams team = StringIdentifiableBuilder.getFromIdentifiableNotify(Teams.class, context, "team");
+                                                if (team == null) return 0;
                                                 applyTeamChangement(player, team);
                                                 context.getSource().sendFeedback(() -> Text.empty()
                                                         .append(Text.literal("You successfully joined ").formatted(Formatting.DARK_GREEN))
@@ -239,10 +236,11 @@ public class ManhuntHelper implements ModInitializer {
                                     .then(literal("config")
                                             .then(literal("directMessageMode")
                                                     .then(literal("spectator")
-                                                            .then(argument("mode", enumArgTypeOf(GameDataManager.DirectMessageMode.CODEC, GameDataManager.DirectMessageMode::values))
+                                                            .then(argument("mode", StringArgumentType.word()).suggests(StringIdentifiableBuilder.buildSuggestions(GameDataManager.DirectMessageMode::values))
                                                                     .executes(context -> {
                                                                         if (!isConfigStage(context)) return 0;
-                                                                        GameDataManager.DirectMessageMode messageMode = context.getArgument("mode", GameDataManager.DirectMessageMode.class);
+                                                                        GameDataManager.DirectMessageMode messageMode = StringIdentifiableBuilder.getFromIdentifiableNotify(GameDataManager.DirectMessageMode.class, context, "mode");
+                                                                        if (messageMode == null) return 0;
                                                                         GameDataManager.data.spectatorMessageMode = messageMode;
                                                                         context.getSource().sendFeedback(() -> Text.literal("Set direct message mode to " + messageMode.asString() + " for spectators."), true);
                                                                         return 1;
@@ -250,10 +248,11 @@ public class ManhuntHelper implements ModInitializer {
                                                             )
                                                     )
                                                     .then(literal("players")
-                                                            .then(argument("mode", enumArgTypeOf(GameDataManager.DirectMessageMode.CODEC, GameDataManager.DirectMessageMode::values))
+                                                            .then(argument("mode", StringArgumentType.word()).suggests(StringIdentifiableBuilder.buildSuggestions(GameDataManager.DirectMessageMode::values))
                                                                     .executes(context -> {
                                                                         if (!isConfigStage(context)) return 0;
-                                                                        GameDataManager.DirectMessageMode messageMode = context.getArgument("mode", GameDataManager.DirectMessageMode.class);
+                                                                        GameDataManager.DirectMessageMode messageMode = StringIdentifiableBuilder.getFromIdentifiableNotify(GameDataManager.DirectMessageMode.class, context, "mode");
+                                                                        if (messageMode == null) return 0;
                                                                         GameDataManager.data.directMessageMode = messageMode;
                                                                         context.getSource().sendFeedback(() -> Text.literal("Set direct message mode to " + messageMode.asString() + " for players."), true);
                                                                         return 1;
@@ -262,10 +261,11 @@ public class ManhuntHelper implements ModInitializer {
                                                     )
                                             )
                                             .then(literal("teamChatMode")
-                                                    .then(argument("mode", enumArgTypeOf(GameDataManager.TeamChatMode.CODEC, GameDataManager.TeamChatMode::values))
+                                                    .then(argument("mode", StringArgumentType.word()).suggests(StringIdentifiableBuilder.buildSuggestions(GameDataManager.TeamChatMode::values))
                                                             .executes(context -> {
                                                                 if (!isConfigStage(context)) return 0;
-                                                                GameDataManager.TeamChatMode newMode = context.getArgument("mode", GameDataManager.TeamChatMode.class);
+                                                                GameDataManager.TeamChatMode newMode = StringIdentifiableBuilder.getFromIdentifiableNotify(GameDataManager.TeamChatMode.class, context, "mode");
+                                                                if (newMode == null) return 0;
                                                                 GameDataManager.data.teamChatMode = newMode;
                                                                 context.getSource().sendFeedback(() -> Text.literal("Set team chat mode to " + newMode.asString()), true);
                                                                 return 1;
@@ -318,11 +318,12 @@ public class ManhuntHelper implements ModInitializer {
                                     )
                                     .then(literal("team")
                                             .then(argument("player", EntityArgumentType.player())
-                                                    .then(argument("team", enumArgTypeOf(Teams.CODEC, Teams::values))
+                                                    .then(argument("team", StringArgumentType.word()).suggests(StringIdentifiableBuilder.buildSuggestions(Teams::values))
                                                             .executes(context -> {
                                                                 if (!isConfigStage(context)) return 0;
                                                                 ServerPlayerEntity player = EntityArgumentType.getPlayer(context, "player");
-                                                                Teams team = context.getArgument("team", Teams.class);
+                                                                Teams team = StringIdentifiableBuilder.getFromIdentifiableNotify(Teams.class, context, "team");
+                                                                if (team == null) return 0;
                                                                 applyTeamChangement(player, team);
 
                                                                 context.getSource().sendFeedback(() -> Text.empty()
@@ -436,11 +437,6 @@ public class ManhuntHelper implements ModInitializer {
                     scoreboard.removeScoreHolderFromTeam(player.getName().getString(), actualTeam);
             }
         }
-    }
-
-    @Contract(value = "_, _ -> new", pure = true)
-    public static <E extends Enum<E> & StringIdentifiable> @NonNull EnumArgumentType<E> enumArgTypeOf(Codec<E> codec, Supplier<E[]> values) {
-        return new EnumArgumentType<>(codec, values){};
     }
 
     public static void closeGame(@NonNull CommandContext<ServerCommandSource> context) {
