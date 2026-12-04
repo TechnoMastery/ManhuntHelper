@@ -10,12 +10,15 @@ import net.minecraft.text.Text;
 import net.minheur.manhunt_helper.AllowedHostManager;
 import net.minheur.manhunt_helper.GameDataManager;
 import net.minheur.manhunt_helper.ManhuntHelper;
+import net.minheur.manhunt_helper.MixinMsgGuard;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.Deque;
 import java.util.List;
+import java.util.UUID;
 
 @Mixin(TeamMsgCommand.class)
 public class TeamMsgMixin {
@@ -47,6 +50,10 @@ public class TeamMsgMixin {
             ci.cancel();
             return;
         }
+
+        // boxed check
+        Deque<UUID> stack = MixinMsgGuard.SKIP_PLAYERS.get();
+        if (!stack.isEmpty() && stack.peek().equals(player.getUuid())) return;
 
         if (!(ManhuntHelper.isAdmin(player) || AllowedHostManager.isHost(player.getUuid()))) // player not host nor admin
             if (GameDataManager.data.teamChatMode == GameDataManager.TeamChatMode.FORBIDDEN) { // and cannot team chat
