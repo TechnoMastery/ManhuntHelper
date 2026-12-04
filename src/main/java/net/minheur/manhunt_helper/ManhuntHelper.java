@@ -39,6 +39,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -457,16 +458,23 @@ public class ManhuntHelper implements ModInitializer {
         return server.getPlayerManager().isOperator(player.getPlayerConfigEntry());
     }
 
-    public static void sendAsTeam(ServerPlayerEntity sender, Team team, SignedMessage message) {
-        TeamMsgAccessor.invokeExecute(
-                sender.getCommandSource(),
-                sender,
-                team,
-                sender.getCommandSource().getServer().getPlayerManager().getPlayerList().stream()
-                        .filter(player -> player == sender || player.getScoreboardTeam() == team)
-                        .toList(),
-                message
-        );
+    public static void sendAsTeam(@NonNull ServerPlayerEntity sender, Team team, SignedMessage message) {
+        Deque<UUID> stack = MixinMsgGuard.SKIP_PLAYERS.get();
+        stack.push(sender.getUuid());
+        try {
+            TeamMsgAccessor.invokeExecute(
+                    sender.getCommandSource(),
+                    sender,
+                    team,
+                    sender.getCommandSource().getServer().getPlayerManager().getPlayerList().stream()
+                            .filter(player -> player == sender || player.getScoreboardTeam() == team)
+                            .toList(),
+                    message
+            );
+        } finally {
+            stack.pop();
+            if (stack.isEmpty()) stack.remove();
+        }
     }
 
     public static Path getConfigDir() {
