@@ -1,8 +1,10 @@
 package net.minheur.manhunt_helper.mixin;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.network.message.MessageType;
 import net.minecraft.network.message.SignedMessage;
 import net.minecraft.scoreboard.Team;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.command.TeamMsgCommand;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -65,7 +67,17 @@ public class TeamMsgMixin {
             if (GameDataManager.data.teamChatEnabledPlayers.contains(player.getUuid())) { // and player enabled auto-team chat
                 ci.cancel(); // don't team chat
                 // send as regular chat message
-                // todo
+                MinecraftServer server = player.getEntityWorld().getServer();
+                if (server == null) return;
+                // box with guard
+                stack = MixinMsgGuard.SKIP_PLAYERS.get(); // reload stack
+                stack.push(player.getUuid());
+                try {
+                    server.getPlayerManager().broadcast(message, player, MessageType.params(MessageType.CHAT, player));
+                } finally {
+                    stack.pop();
+                    if (stack.isEmpty()) stack.remove();
+                }
             }
     }
 
