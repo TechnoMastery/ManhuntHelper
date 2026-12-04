@@ -10,7 +10,7 @@ import java.util.Arrays;
 import java.util.Optional;
 import java.util.function.Supplier;
 
-public final class EnumArgMimic {
+public final class StringIdentifiableBuilder {
 
     public static <T extends Enum<T> & StringIdentifiable>
     @NonNull SuggestionProvider<ServerCommandSource> buildSuggestions(Supplier<T[]> values) {
