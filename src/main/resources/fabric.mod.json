@@ -7,7 +7,9 @@
   "authors": ["Min_heur2000"],
   "contact": {
     "discord": "https://discord.gg/Hvr5Pa22NW",
-    "website": "https://technomastery.github.io/pages/mc-mods/#manhunthelper"
+    "homepage": "https://technomastery.github.io/pages/mc-mods/#manhunthelper",
+    "sources": "https://gist.github.com/Minheur2000/d8b898381a478af6d9c97aeafd39b21f#file-itemtanks-md",
+    "issues": "https://gist.github.com/Minheur2000/d8b898381a478af6d9c97aeafd39b21f#file-itemtanks-md"
   },
   "license": "MIT",
   "icon": "assets/manhunt_helper/icon.png",
