@@ -385,7 +385,7 @@ public class GameManager {
          * ANNOUNCE
          */
 
-        ManhuntModAccessor.accessSetMod(host.getCommandSource(), false);
+        ManhuntModAccessor.accessSetMod(host.getCommandSource(), GameDataManager.data.useLocatorBar);
 
         server.getPlayerManager().broadcast(Text.empty()
                         .append(Text.literal("Game hosted by ").formatted(Formatting.GREEN))
