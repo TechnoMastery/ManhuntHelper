@@ -56,6 +56,7 @@ public class ManhuntHelper implements ModInitializer {
             if (world.getRegistryKey() != World.OVERWORLD) return;
 
             worldPath = server.getSavePath(WorldSavePath.ROOT);
+            DefaultDataManager.load();
             GameDataManager.setup();
 
             if (GameDataManager.data.phase == GameDataManager.Phase.WAITING) {
