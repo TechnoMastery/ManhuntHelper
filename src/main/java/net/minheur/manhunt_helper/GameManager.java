@@ -182,6 +182,7 @@ public class GameManager {
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             player.teleport(server.getOverworld(), markerPos.getX(), markerPos.getY(), markerPos.getZ(),
                     Set.of(), player.getYaw(), player.getPitch(), false);
+            player.getCommandTags().remove("stuck");
             player.changeGameMode(GameMode.ADVENTURE);
         }
     }
