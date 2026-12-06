@@ -64,6 +64,7 @@ public class GameDataManager {
         public Phase phase = Phase.WAITING;
         public int runnerLeft = 0;
 
+        public boolean useLocatorBar = false;
         public boolean allowChooseTeam = true;
         public DirectMessageMode directMessageMode = DirectMessageMode.TEAM;
         public DirectMessageMode spectatorMessageMode = DirectMessageMode.TEAM;

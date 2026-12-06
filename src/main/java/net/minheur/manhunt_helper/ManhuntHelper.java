@@ -278,6 +278,16 @@ public class ManhuntHelper implements ModInitializer {
                                                         return 1;
                                                     })
                                             )
+                                            .then(literal("useLocatorBar")
+                                                    .then(argument("mode", BoolArgumentType.bool())
+                                                            .executes(context -> {
+                                                                if (!isConfigStage(context)) return 0;
+                                                                GameDataManager.data.useLocatorBar = BoolArgumentType.getBool(context, "mode");
+                                                                context.getSource().sendFeedback(() -> Text.literal("Set locator bar to " + GameDataManager.data.useLocatorBar), true);
+                                                                return 1;
+                                                            })
+                                                    )
+                                            )
                                             .then(literal("allowChooseTeam")
                                                     .then(argument("allows", BoolArgumentType.bool())
                                                             .executes(context -> {

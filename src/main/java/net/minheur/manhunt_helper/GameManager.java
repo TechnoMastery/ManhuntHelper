@@ -215,7 +215,8 @@ public class GameManager {
                     player.changeGameMode(GameMode.SURVIVAL);
                     player.getCommandTags().remove("stuck");
                     player.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 100));
-                    player.giveItemStack(ManhuntModAccessor.mkCompass());
+                    if (!GameDataManager.data.useLocatorBar)
+                        player.giveItemStack(ManhuntModAccessor.mkCompass());
 
                     player.networkHandler.sendPacket(new TitleFadeS2CPacket(10, 70, 20));
                     player.networkHandler.sendPacket(new SubtitleS2CPacket(hunterSubtitle));
@@ -385,7 +386,7 @@ public class GameManager {
          * ANNOUNCE
          */
 
-        ManhuntModAccessor.accessSetMod(host.getCommandSource(), false);
+        ManhuntModAccessor.accessSetMod(host.getCommandSource(), GameDataManager.data.useLocatorBar);
 
         server.getPlayerManager().broadcast(Text.empty()
                         .append(Text.literal("Game hosted by ").formatted(Formatting.GREEN))
@@ -400,6 +401,9 @@ public class GameManager {
         MinecraftServer server = host.getEntityWorld().getServer();
         Scoreboard scoreboard = server.getScoreboard();
         ServerWorld world = host.getEntityWorld();
+
+        // reload compass mode
+        ManhuntModAccessor.accessSetMod(host.getCommandSource(), GameDataManager.data.useLocatorBar);
 
         BlockPos spawnPos = world.getEntitiesByType(
                 EntityType.MARKER, marker -> marker.getCommandTags().contains("spawn")
@@ -490,7 +494,8 @@ public class GameManager {
                         player.changeGameMode(GameMode.SURVIVAL);
                         player.getCommandTags().remove("stuck");
                         player.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 100));
-                        player.giveItemStack(ManhuntModAccessor.mkCompass());
+                        if (!GameDataManager.data.useLocatorBar)
+                            player.giveItemStack(ManhuntModAccessor.mkCompass());
                     }
                 }
             }
