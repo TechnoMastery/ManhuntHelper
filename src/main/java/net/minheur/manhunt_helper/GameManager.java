@@ -95,7 +95,7 @@ public class GameManager {
 
         }
 
-        if (GameDataManager.data.phase == GameDataManager.Phase.PLAYING && GameDataManager.data.runnerLeft <= 0)
+        if ((GameDataManager.data.phase == GameDataManager.Phase.PLAYING || GameDataManager.data.phase == GameDataManager.Phase.HEAD_START) && GameDataManager.data.runnerLeft <= 0)
             hunterWon(server);
 
         if (GameDataManager.data.phase == GameDataManager.Phase.HEAD_START)
