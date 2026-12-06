@@ -95,7 +95,7 @@ public class GameManager {
 
         }
 
-        if (GameDataManager.data.phase == GameDataManager.Phase.PLAYING && GameDataManager.data.runnerLeft <= 0)
+        if ((GameDataManager.data.phase == GameDataManager.Phase.PLAYING || GameDataManager.data.phase == GameDataManager.Phase.HEAD_START) && GameDataManager.data.runnerLeft <= 0)
             hunterWon(server);
 
         if (GameDataManager.data.phase == GameDataManager.Phase.HEAD_START)
@@ -182,6 +182,7 @@ public class GameManager {
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             player.teleport(server.getOverworld(), markerPos.getX(), markerPos.getY(), markerPos.getZ(),
                     Set.of(), player.getYaw(), player.getPitch(), false);
+            player.getCommandTags().remove("stuck");
             player.changeGameMode(GameMode.ADVENTURE);
         }
     }
