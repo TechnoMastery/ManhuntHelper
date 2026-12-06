@@ -27,7 +27,7 @@ public class GameDataManager {
         file = ManhuntHelper.worldPath.resolve("manhunt_config.json");
 
         if (!Files.exists(file)) {
-            String json = getSavedAsJson();
+            String json = gson.toJson(DefaultDataManager.getDefaultData());
             try {
                 Files.writeString(file, json);
             } catch (IOException e) {
@@ -43,6 +43,7 @@ public class GameDataManager {
         }
 
         data = gson.fromJson(content, Data.class);
+        if (data == null) data = DefaultDataManager.getDefaultData();
     }
 
     public static void save() {
