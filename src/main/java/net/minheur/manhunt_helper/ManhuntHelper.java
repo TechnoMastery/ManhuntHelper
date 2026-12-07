@@ -381,6 +381,10 @@ public class ManhuntHelper implements ModInitializer {
                                     }))
                                     .then(literal("close").executes(context -> {
                                         assert context.getSource().getEntity() != null;
+                                        if (!GameDataManager.data.allowHostClose) {
+                                            context.getSource().sendError(Text.literal("Closing the game is forbidden."));
+                                            return 0;
+                                        }
                                         if (!context.getSource().getEntity().getCommandTags().contains("host")) {
                                             context.getSource().sendError(Text.literal("You are not this game's host!"));
                                             return 0;
