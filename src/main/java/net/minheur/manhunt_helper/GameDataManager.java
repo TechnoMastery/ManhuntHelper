@@ -65,6 +65,7 @@ public class GameDataManager {
 
         // actual game data
         public String hostUsername = "unknown";
+        public long ticksPassed = 0L;
 
         public boolean startCountdown = true;
         public int timerTicks = 2400;
