@@ -454,7 +454,7 @@ public class ManhuntHelper implements ModInitializer {
         // kick all players
         PlayerManager playerManager = context.getSource().getServer().getPlayerManager();
         playerManager.getPlayerList().stream().filter(player -> !player.equals(context.getSource().getPlayer()))
-                .forEach(player -> player.networkHandler.disconnect(Text.literal("La partie est terminée.")));
+                .forEach(player -> player.networkHandler.disconnect(Text.literal("The game is finished.")));
         // actual reset + close
         ManhuntModAccessor.setResetReqAt(System.currentTimeMillis());
         ManhuntModAccessor.reset(context.getSource());
