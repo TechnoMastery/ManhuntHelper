@@ -181,7 +181,7 @@ public class GameManager {
         GameDataManager.data.phase = GameDataManager.Phase.FINISHED;
         server.getOverworld().getGameRules().setValue(GameRules.PVP, false, server);
 
-        server.getOverworld().getWorldBorder().setSize(10);
+        server.getOverworld().getWorldBorder().setSize(GameDataManager.data.reducedBorderSize);
 
         long totalSeconds = GameDataManager.data.ticksPassed / 20;
         long hours = totalSeconds / 3600;
@@ -281,7 +281,7 @@ public class GameManager {
 
         WorldBorder border = world.getWorldBorder();
         border.setCenter(x, z);
-        border.setSize(10.0);
+        border.setSize(GameDataManager.data.reducedBorderSize);
 
         /*
          * WORLD SPAWN
