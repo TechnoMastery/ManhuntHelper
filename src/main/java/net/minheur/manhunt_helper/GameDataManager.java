@@ -60,6 +60,8 @@ public class GameDataManager {
     }
 
     public static class Data {
+        public String hostUsername = "unknown";
+
         public boolean startCountdown = true;
         public int timerTicks = 2400;
         public Phase phase = Phase.WAITING;
