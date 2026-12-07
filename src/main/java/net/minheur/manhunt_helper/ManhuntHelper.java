@@ -33,10 +33,16 @@ import net.minheur.manhunt_helper.mixin.ManhuntModAccessor;
 import net.minheur.manhunt_helper.mixin.TeamMsgAccessor;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
 
@@ -45,6 +51,8 @@ import static net.minecraft.server.command.CommandManager.literal;
 
 public class ManhuntHelper implements ModInitializer {
 
+    private static final Logger log =
+            LoggerFactory.getLogger("ManhuntHelper");
     public static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     public static Path worldPath;
 
@@ -450,13 +458,24 @@ public class ManhuntHelper implements ModInitializer {
         }
     }
 
+    // some code may come from Manhunt.confirmReset(...) from the manhunt compass mod
     public static void closeGame(@NonNull CommandContext<ServerCommandSource> context) {
-        // kick all players
+        // write flag
+        try {
+            Files.writeString(Paths.get("manhunt_reset.flag"), "reset requested by " + context.getSource().getName() + "\n");
+        } catch (IOException e) {
+            log.error("Failed to write reset marker", e);
+            context.getSource().sendFeedback(() -> Text.literal("Reset failed: could not write the reset marker file."), false);
+            return;
+        }
+
+        log.info("Manhunt close confirmed by {}; stopping server", context.getSource().getName());
+        MinecraftServer server = context.getSource().getServer();
+
         PlayerManager playerManager = context.getSource().getServer().getPlayerManager();
-        playerManager.getPlayerList().forEach(player -> player.networkHandler.disconnect(Text.literal("La partie est terminée.")));
-        // actual reset + close
-        ManhuntModAccessor.setResetReqAt(System.currentTimeMillis());
-        ManhuntModAccessor.reset(context.getSource());
+        List.copyOf(playerManager.getPlayerList()).forEach(player -> player.networkHandler.disconnect(Text.literal("The game is finished.")));
+
+        server.stop(false);
     }
 
     public static boolean isAdmin(@NonNull ServerPlayerEntity player) {
