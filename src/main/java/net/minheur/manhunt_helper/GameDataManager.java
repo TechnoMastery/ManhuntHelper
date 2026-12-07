@@ -60,6 +60,10 @@ public class GameDataManager {
     }
 
     public static class Data {
+        // admin only
+        public boolean allowHostClose = true;
+
+        // actual game data
         public String hostUsername = "unknown";
 
         public boolean startCountdown = true;
