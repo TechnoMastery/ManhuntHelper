@@ -25,6 +25,7 @@ import net.minecraft.world.rule.GameRules;
 import net.minheur.manhunt_helper.mixin.ManhuntModAccessor;
 
 import java.util.ArrayList;
+import java.util.Locale;
 import java.util.Set;
 
 public class GameManager {
@@ -181,6 +182,20 @@ public class GameManager {
         server.getOverworld().getGameRules().setValue(GameRules.PVP, false, server);
 
         server.getOverworld().getWorldBorder().setSize(10);
+
+        long totalSeconds = GameDataManager.data.ticksPassed / 20;
+        long hours = totalSeconds / 3600;
+        long minutes = (totalSeconds % 3600) / 60;
+        long seconds = totalSeconds % 60;
+
+        String timeFormatted = String.format(
+                Locale.ROOT, "%02d:%02d:%02d", hours, minutes, seconds
+        );
+
+        server.getPlayerManager().broadcast(Text.empty()
+                .append(Text.literal("Game duration: ").formatted(Formatting.DARK_GRAY, Formatting.ITALIC))
+                .append(Text.literal(timeFormatted).formatted(Formatting.DARK_GRAY, Formatting.ITALIC)),
+                false);
 
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             player.teleport(server.getOverworld(), markerPos.getX(), markerPos.getY(), markerPos.getZ(),
