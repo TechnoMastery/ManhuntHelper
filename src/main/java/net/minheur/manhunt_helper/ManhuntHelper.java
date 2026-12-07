@@ -413,13 +413,7 @@ public class ManhuntHelper implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayerEntity player = handler.player;
 
-            ServerPlayerEntity host = player.getEntityWorld().getServer()
-                    .getPlayerManager()
-                    .getPlayerList()
-                    .stream()
-                    .filter(p -> p.getCommandTags().contains("host"))
-                    .findFirst()
-                    .orElse(null);
+            String host = GameDataManager.data.hostUsername;
 
             Text message;
             // waiting and can host
@@ -431,14 +425,14 @@ public class ManhuntHelper implements ModInitializer {
             else if (GameDataManager.data.phase == GameDataManager.Phase.WAITING || GameDataManager.data.phase == GameDataManager.Phase.CONFIG || GameDataManager.data.phase == GameDataManager.Phase.PREPARE)
                 message = Text.empty().append(Text.literal("Hello ").formatted(Formatting.GREEN)).append(Text.literal(player.getName().getString()).formatted(Formatting.GREEN, Formatting.BOLD))
                         .append(Text.literal(" ! This game is waiting. Your host is ").formatted(Formatting.GREEN))
-                        .append(Text.literal(host == null ? "unknown" : host.getName().getString()).formatted(Formatting.GREEN, Formatting.BOLD));
+                        .append(Text.literal(host).formatted(Formatting.GREEN, Formatting.BOLD));
             // game finished
             else if (GameDataManager.data.phase == GameDataManager.Phase.FINISHED)
                 message = Text.literal("Game is finished!").formatted(Formatting.GREEN, Formatting.BOLD);
             // else game is running
             else message = Text.empty().append(Text.literal("Hello ").formatted(Formatting.GREEN)).append(Text.literal(player.getName().getString()).formatted(Formatting.GREEN, Formatting.BOLD))
                         .append(Text.literal(" ! Game is running. The host is ").formatted(Formatting.GREEN))
-                        .append(Text.literal(host == null ? "unknown" : host.getName().getString()).formatted(Formatting.GREEN, Formatting.BOLD));
+                        .append(Text.literal(host).formatted(Formatting.GREEN, Formatting.BOLD));
 
             player.sendMessage(message, false);
         });

@@ -255,6 +255,7 @@ public class GameManager {
          */
 
         GameDataManager.data.phase = GameDataManager.Phase.CONFIG;
+        GameDataManager.data.hostUsername = host.getStringifiedName();
 
         /*
          * WORLD BORDER
