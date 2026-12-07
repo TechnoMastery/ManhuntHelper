@@ -42,6 +42,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
 
@@ -472,7 +473,7 @@ public class ManhuntHelper implements ModInitializer {
         MinecraftServer server = context.getSource().getServer();
 
         PlayerManager playerManager = context.getSource().getServer().getPlayerManager();
-        playerManager.getPlayerList().forEach(player -> player.networkHandler.disconnect(Text.literal("The game is finished.")));
+        List.copyOf(playerManager.getPlayerList()).forEach(player -> player.networkHandler.disconnect(Text.literal("The game is finished.")));
 
         server.stop(false);
     }
