@@ -62,6 +62,7 @@ public class GameDataManager {
     public static class Data {
         // admin only
         public boolean allowHostClose = true;
+        public int reducedBorderSize = 10;
 
         // actual game data
         public String hostUsername = "unknown";
