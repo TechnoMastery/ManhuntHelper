@@ -7,7 +7,7 @@ version = project.mod_version
 group = project.maven_group
 
 base {
-    archivesName = project.archives_base_name
+    archivesName = "${project.archives_base_name}-mc${minecraft_version}-fabric"
 }
 
 loom {
@@ -110,7 +110,7 @@ publishing {
     repositories {
         maven {
             name 'GitHubPackages'
-            url = uri("https://maven.pkg.github.com/TechnoMastery/ManhuntHelper")
+            url = uri("https://maven.pkg.github.com/TechnoMastery/ManhuntHelper-fabric")
             credentials {
                 username = project.findProperty("gpr.user")
                 password = project.findProperty("gpr.key")
